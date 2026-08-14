@@ -1,0 +1,14 @@
+# build artifacts
+/build/
+build/bin/
+
+# generated / downloaded market data (can be large; never commit)
+*.bin
+itch_sample.bin
+*.gz
+*.zst
+
+# editor / OS
+.DS_Store
+compile_commands.json
+.cache/

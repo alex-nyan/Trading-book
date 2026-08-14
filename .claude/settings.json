@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "permissions": {
+    "deny": [
+      "Bash(git commit:*)",
+      "Bash(git commit)",
+      "Bash(git push:*)",
+      "Bash(git push)"
+    ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command // empty'); if printf '%s' \"$cmd\" | grep -Eq 'git[[:space:]]+(commit|push)([[:space:]]|$)'; then printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This repo only accepts commits and pushes from its owner. Claude is blocked from git commit/push here so the work stays attributed to you — please run it yourself.\"}}'; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
