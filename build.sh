@@ -33,7 +33,7 @@ mkdir -p build/bin
 echo "compiler: $($CXX --version | head -1)"
 echo "arch:     $ARCH  ($ARCHFLAG)"
 
-for t in gen_sample replay_naive diff bench; do
+for t in gen_sample replay_naive diff bench diag; do
   echo "  CXX  build/bin/$t"
   $CXX $REL "src/$t.cpp" -o "build/bin/$t"
 done

@@ -86,8 +86,11 @@ class NaiveEngine {
       if (sh) out.push_back({px, 'B', sh});
     for (const auto& [px, sh] : bk.asks)
       if (sh) out.push_back({px, 'S', sh});
-    std::sort(out.begin(), out.end(),
-              [](const LevelRec& x, const LevelRec& y) { return x.price < y.price; });
+    // (price, side): a locked market can list the same price on both sides, so
+    // the tiebreak must be deterministic to match the optimized book's order.
+    std::sort(out.begin(), out.end(), [](const LevelRec& x, const LevelRec& y) {
+      return x.price != y.price ? x.price < y.price : x.side < y.side;
+    });
   }
 
   uint64_t misses() const { return misses_; }

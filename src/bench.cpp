@@ -65,12 +65,14 @@ int main(int argc, char** argv) {
   int cpu = -1;
   long warmup = 200000;
   double rate = 0.0;
+  int only_locate = -1;  // -1 = all symbols; else restrict to one (dense flat book)
   for (int i = 2; i < argc; ++i) {
     std::string a = argv[i];
     auto val = [&]() { return (i + 1 < argc) ? argv[++i] : ""; };
     if (a == "--cpu") cpu = std::atoi(val());
     else if (a == "--warmup") warmup = std::atol(val());
     else if (a == "--rate") rate = std::atof(val());
+    else if (a == "--locate") only_locate = std::atoi(val());
     else { std::fprintf(stderr, "unknown arg %s\n", a.c_str()); return 2; }
   }
 
@@ -84,6 +86,9 @@ int main(int argc, char** argv) {
   std::vector<std::pair<const unsigned char*, uint16_t>> msgs;
   msgs.reserve(1 << 20);
   for_each_message(file.data(), file.size(), [&](const unsigned char* m, uint16_t len) {
+    if (only_locate >= 0 && m[0] != 'S' && m[0] != 'R' &&
+        msg_locate(m) != (uint16_t)only_locate)
+      return;  // single-symbol replay: the flat array is dense, ~0 overflow
     msgs.emplace_back(m, len);
   });
 
@@ -104,6 +109,8 @@ int main(int argc, char** argv) {
   std::printf("  timer overhead     %.1f ns (%lld ticks)\n",
               timer.overhead_ns(), (long long)overhead);
   std::printf("  core pinning       cpu=%d  [%s]\n", cpu, pin_how);
+  if (only_locate >= 0)
+    std::printf("  symbol filter      locate=%d only (dense single-symbol book)\n", only_locate);
   std::printf("  warmup messages    %ld (excluded from samples)\n", warmup);
   if (rate > 0)
     std::printf("  paced rate         %.0f msg/s (%.1f ns interval, CO-corrected)\n",
@@ -151,6 +158,8 @@ int main(int argc, char** argv) {
   std::printf("  book anomalies     misses=%llu over_reduce=%llu live=%zu\n",
               (unsigned long long)book.misses(), (unsigned long long)book.over_reduces(),
               book.live_orders());
+  std::printf("  overflow-map adds  %llu (far-from-touch levels: stubs / drift)\n",
+              (unsigned long long)book.far_adds());
 
 #if defined(__APPLE__)
   std::printf(

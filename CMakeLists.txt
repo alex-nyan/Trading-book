@@ -22,7 +22,7 @@ add_library(itch INTERFACE)
 target_include_directories(itch INTERFACE ${CMAKE_SOURCE_DIR}/include)
 target_compile_options(itch INTERFACE -Wall -Wextra)
 
-foreach(tool gen_sample replay_naive diff bench)
+foreach(tool gen_sample replay_naive diff bench diag)
   add_executable(${tool} src/${tool}.cpp)
   target_link_libraries(${tool} PRIVATE itch)
 endforeach()
